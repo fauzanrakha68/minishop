@@ -48,14 +48,16 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($products as $i => [$category, $name, $price, $stock, $description]) {
-            Product::updateOrcreate([
-                'category_id' => $categories[$category]->id,
-                'name' => $name,
-                'description' => $description,
-                'price' => $price,
-                'stock' => $stock,
-                'image_url' => 'https://picsum.photos/seed/minishop' . ($i + 1) . '/600/400',
-            ]);
+            Product::updateOrCreate(
+                ['name' => $name],
+                [
+                    'category_id' => $categories[$category]->id,
+                    'description' => $description,
+                    'price' => $price,
+                    'stock' => $stock,
+                    'image_url' => 'https://picsum.photos/seed/minishop' . ($i + 1) . '/600/400',
+                ]
+            );
         }
     }
 }

@@ -22,7 +22,14 @@ Aplikasi toko online sederhana: katalog produk, keranjang, checkout, dan panel a
 
 ## Menjalankan Secara Lokal
 
-Prasyarat: PHP 8.2+, Composer, Node.js 20+.
+Prasyarat: PHP 8.4+, Composer, Node.js 20+.
+
+Clone Repository:
+
+```bash
+git clone https://github.com/fauzanrakha68/minishop
+cd minishop
+```
 
 Backend:
 
@@ -136,6 +143,7 @@ Tanpa token, endpoint admin mengembalikan 401. Pengguna non-admin mendapat 403.
 - Belum ada payment gateway; status order otomatis `paid`.
 - Admin belum bisa mengubah status order.
 - Hanya satu peran admin; belum ada manajemen pengguna.
-- Token admin tidak memiliki masa kedaluwarsa.
-- Belum di-deploy. Untuk deploy, atur `VITE_API_URL` dan konfigurasi CORS di backend.
+- Token admin kedaluwarsa setelah 8 jam dan disimpan di localStorage browser. Belum ada refresh token.
+- Belum di-deploy. Untuk deploy dengan domain frontend dan backend berbeda, atur `VITE_API_URL` dan publikasikan konfigurasi CORS (`php artisan config:publish cors`) dengan `allowed_origins` berisi domain frontend. Saat lokal tidak perlu karena Vite memakai proxy.
 - Tes frontend otomatis belum ada; tes backend mencakup checkout dan admin.
+- Detail order dapat dibuka siapa pun yang mengetahui nomor ordernya (tanpa login), dan menampilkan data pembeli. Nomor order bersifat acak dan endpoint dibatasi throttle.
