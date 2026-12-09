@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout.jsx'
+import CatalogPage from './pages/CatalogPage.jsx'
 
 function Placeholder() {
   return (
@@ -38,7 +39,7 @@ export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route path="/" element={<Placeholder />} />
+        <Route path="/" element={<CatalogPage />} />
       </Route>
     </Routes>
   )
