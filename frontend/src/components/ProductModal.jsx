@@ -93,7 +93,7 @@ export default function ProductModal({ productId, onClose }) {
 
         {product && (
           <div className="grid md:grid-cols-2">
-            <div className="aspect-square bg-neutral-600">
+            <div className="aspect-video bg-neutral-600 md:aspect-square">
               {product.image_url && (
                 <img
                   src={product.image_url}

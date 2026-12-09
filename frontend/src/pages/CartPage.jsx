@@ -12,7 +12,7 @@ export default function CartPage() {
         <h1 className="sticker-title text-5xl md:text-7xl">Keranjang</h1>
       </section>
 
-      <section className="zine-section min-h-[24rem]">
+      <section className="zine-section min-h-96">
         <div className="mx-auto max-w-6xl px-4">
           {items.length === 0 ? (
             <div className="flex flex-col items-center gap-4 py-16 text-center">
@@ -23,7 +23,7 @@ export default function CartPage() {
               </Link>
             </div>
           ) : (
-            <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_20rem]">
               <ul className="space-y-4">
                 {items.map((item) => (
                   <li

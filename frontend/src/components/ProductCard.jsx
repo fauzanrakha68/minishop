@@ -41,7 +41,7 @@ export default function ProductCard({ product, onOpen }) {
         </div>
       </button>
   
-      <div className="mt-auto flex items-center justify-between gap-2 px-3 pb-3 pt-2">
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-2 px-3 pb-3 pt-2">
         <span className="block font-bold">{rupiah(product.price)}</span>
         <span className="text-xs text-white/70">
             {soldOut ? 'Stok habis' : `Stok ${product.stock}`}

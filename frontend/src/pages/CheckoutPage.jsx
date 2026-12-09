@@ -75,7 +75,7 @@ export default function CheckoutPage() {
       </section>
 
       <section className="zine-section min-h-96">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 lg:grid-cols-[1fr_22rem]">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 lg:grid-cols-[1fr_22rem]">
           <form
             onSubmit={handleSubmit}
             className="space-y-4 border-2 border-ink bg-charcoal p-5 shadow-[5px_5px_0_var(--color-ink)]"

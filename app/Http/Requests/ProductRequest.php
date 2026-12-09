@@ -26,8 +26,8 @@ class ProductRequest extends FormRequest
             'category_id' => ['required', 'integer', 'exists:categories,id'],
             'name' => ['required', 'string', 'max:150'],
             'description' => ['nullable', 'string', 'max:2000'],
-            'price' => ['required', 'integer', 'min:0'],
-            'stock' => ['required', 'integer', 'min:0'],
+            'price' => ['required', 'integer', 'min:0', 'max:100000000'],
+            'stock' => ['required', 'integer', 'min:0', 'max:100000'],
             'image_url' => ['nullable', 'url', 'max:500'],
         ];
     }

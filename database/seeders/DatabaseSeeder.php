@@ -13,12 +13,14 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        User::create([
-            'name' => 'Admin',
-            'email' => 'admin@minishop.test',
-            'password' => Hash::make('password123'),
-            'is_admin' => true,
-        ]);
+        User::updateOrCreate(
+            ['email' => 'admin@minishop.test'],
+            [
+                'name' => 'Admin',
+                'password' => Hash::make('password123'),
+                'is_admin' => true,
+            ]
+        );
 
         $categories = collect([
             'Elektronik',
@@ -26,10 +28,10 @@ class DatabaseSeeder extends Seeder
             'Rumah Tangga',
             'Olahraga',
         ])->mapWithKeys(fn ($name) => [
-            $name => Category::create([
-                'name' => $name,
-                'slug' => Str::slug($name),
-            ]),
+            $name => Category::firstOrCreate(
+                ['slug' => Str::slug($name)],
+                ['name' => $name]
+            ),
         ]);
 
         $products = [
@@ -46,7 +48,7 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($products as $i => [$category, $name, $price, $stock, $description]) {
-            Product::create([
+            Product::updateOrcreate([
                 'category_id' => $categories[$category]->id,
                 'name' => $name,
                 'description' => $description,

@@ -165,11 +165,11 @@ export default function AdminProductsPage() {
 
             {state.status !== "error" && (
                 <div className="mt-6 overflow-x-auto border-2 border-ink bg-charcoal shadow-[5px_5px_0_var(--color-ink)]">
-                    <table className="w-full min-w-160 text-sm">
+                    <table className="w-full text-sm md:min-w-160">
                         <thead>
                             <tr className="border-b border-white/20 text-left text-white/60">
                                 <th className="p-3 font-medium">Produk</th>
-                                <th className="p-3 font-medium">Kategori</th>
+                                <th className="hidden p-3 font-medium md:table-cell">Kategori</th>
                                 <th className="p-3 text-right font-medium">
                                     Harga
                                 </th>
@@ -193,7 +193,7 @@ export default function AdminProductsPage() {
                                 >
                                     <td className="p-3">
                                         <div className="flex items-center gap-3">
-                                            <div className="h-10 w-10 shrink-0 bg-neutral-600">
+                                            <div className="hidden h-10 w-10 shrink-0 bg-neutral-600 sm:block">
                                                 {p.image_url && (
                                                     <img
                                                         src={p.image_url}
@@ -202,12 +202,12 @@ export default function AdminProductsPage() {
                                                     />
                                                 )}
                                             </div>
-                                            <span className="min-w-0 truncate font-semibold">
+                                            <span className="max-w-28 font-semibold sm:max-w-none sm:truncate">
                                                 {p.name}
                                             </span>
                                         </div>
                                     </td>
-                                    <td className="p-3 text-white/70">
+                                    <td className="hidden p-3 text-white/70 md:table-cell">
                                         {p.category?.name}
                                     </td>
                                     <td className="p-3 text-right">

@@ -71,15 +71,13 @@ export default function AdminOrdersPage() {
 
             {state.status !== "error" && (
                 <div className="mt-6 overflow-x-auto border-2 border-ink bg-charcoal shadow-[5px_5px_0_var(--color-ink)]">
-                    <table className="w-full min-w-160 text-sm">
+                    <table className="w-full text-sm md:min-w-160">
                         <thead>
                             <tr className="border-b border-white/20 text-left text-white/60">
                                 <th className="p-3 font-medium">Nomor order</th>
                                 <th className="p-3 font-medium">Pembeli</th>
-                                <th className="p-3 font-medium">Tanggal</th>
-                                <th className="p-3 text-right font-medium">
-                                    Item
-                                </th>
+                                <th className="hidden p-3 font-medium md:table-cell">Tanggal</th>
+                                <th className="hidden p-3 text-right font-medium md:table-cell">Item</th>
                                 <th className="p-3 text-right font-medium">
                                     Total
                                 </th>
@@ -104,10 +102,10 @@ export default function AdminOrdersPage() {
                                         </Link>
                                     </td>
                                     <td className="p-3">{o.customer_name}</td>
-                                    <td className="p-3 text-white/70">
+                                    <td className="hidden p-3 text-white/70 md:table-cell">
                                         {dateTime(o.created_at)}
                                     </td>
-                                    <td className="p-3 text-right">
+                                    <td className="hidden p-3 text-right md:table-cell">
                                         {o.items?.reduce(
                                             (sum, i) => sum + i.quantity,
                                             0
