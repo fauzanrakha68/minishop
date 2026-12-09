@@ -35,9 +35,9 @@ Backend:
 
 ```bash
 composer install
-cp .env.example .env
+php -r "file_exists('.env') || copy('.env.example', '.env');"
 php artisan key:generate
-touch database/database.sqlite
+php -r "file_exists('database/database.sqlite') || touch('database/database.sqlite');"
 php artisan migrate --seed
 php artisan serve
 ```
