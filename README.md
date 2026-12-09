@@ -1,58 +1,140 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# MiniShop
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi toko online sederhana: katalog produk, keranjang, checkout, dan panel admin untuk mengelola produk serta melihat order. Dibuat sebagai Study Case Technical Test Developer.
 
-## About Laravel
+## Fitur
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Katalog produk dengan pencarian nama, filter kategori, pagination, dan modal detail
+- Keranjang (tambah, ubah jumlah, hapus, total otomatis, jumlah dibatasi stok) yang tersimpan di localStorage
+- Checkout yang membuat order dan mengurangi stok, lalu halaman "Order berhasil"
+- Panel admin (`/admin`): login, CRUD produk, daftar dan detail order
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Tech Stack
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Layer | Teknologi | Alasan |
+| --- | --- | --- |
+| Backend | Laravel (REST API) | Sesuai ketentuan soal; validasi, ORM, dan migrasi sudah tersedia |
+| Auth admin | Laravel Sanctum | Token sederhana untuk SPA, cukup untuk satu peran admin |
+| Database | SQLite | Tanpa instalasi tambahan, mudah dijalankan reviewer; migrasi dan seeder disertakan |
+| Frontend | React + Vite | Cepat dijalankan dan dikembangkan |
+| Styling | Tailwind CSS | Responsif tanpa menulis banyak CSS |
+| State keranjang | React Context + localStorage | Soal membolehkan state di sisi klien |
 
-## Learning Laravel
+## Menjalankan Secara Lokal
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Prasyarat: PHP 8.2+, Composer, Node.js 20+.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Backend:
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+API berjalan di `http://127.0.0.1:8000`. Seeder membuat 10 produk dummy dalam 4 kategori (satu produk berstok 0 untuk demo) dan satu akun admin.
 
-## Contributing
+Frontend (terminal lain):
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-## Code of Conduct
+Buka `http://localhost:5173`. Vite meneruskan `/api` ke `http://127.0.0.1:8000` lewat proxy, jadi tidak perlu mengatur CORS saat lokal. Untuk API di alamat lain, isi `VITE_API_URL` (lihat `frontend/.env.example`).
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Akun admin (dari seeder):
 
-## Security Vulnerabilities
+- Email: `admin@minishop.test`
+- Password: `password123`
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Halaman admin: `http://localhost:5173/admin/login`
 
-## License
+Menjalankan tes backend:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+php artisan test
+```
+
+## Endpoint API
+
+Semua endpoint berawalan `/api`. Respons berbentuk JSON. Error validasi memakai status 422 dengan format `{ "message": "...", "errors": { "field": ["..."] } }`.
+
+### Publik
+
+| Method | Endpoint | Keterangan |
+| --- | --- | --- |
+| GET | `/products` | Daftar produk (paginasi). Query: `search`, `category` (slug), `per_page` (1-50, default 12), `page` |
+| GET | `/products/{id}` | Detail produk |
+| GET | `/categories` | Daftar kategori |
+| POST | `/checkout` | Buat order dan kurangi stok. Status 201 |
+| GET | `/orders/{order_number}` | Detail order berdasarkan nomor order |
+
+Contoh `POST /checkout`:
+
+```json
+{
+  "customer_name": "Budi",
+  "customer_phone": "081234567890",
+  "customer_address": "Jl. Merdeka No. 1, Bandung",
+  "items": [
+    { "product_id": 2, "quantity": 3 }
+  ]
+}
+```
+
+Contoh respons (201):
+
+```json
+{
+  "data": {
+    "id": 1,
+    "order_number": "MS-20261209-AB12CD",
+    "customer_name": "Budi",
+    "total": 555000,
+    "status": "paid",
+    "items": [
+      { "product_id": 2, "product_name": "Power Bank 10000 mAh", "price": 185000, "quantity": 3, "subtotal": 555000 }
+    ]
+  }
+}
+```
+
+Jika stok kurang, respons 422: `{"message": "Stok Power Bank 10000 mAh tidak cukup (tersisa 1).", "errors": {"items": ["..."]}}`.
+
+### Admin (header `Authorization: Bearer <token>`)
+
+| Method | Endpoint | Keterangan |
+| --- | --- | --- |
+| POST | `/admin/login` | Body `email` dan `password`; mengembalikan `token`. Dibatasi 5 percobaan per menit |
+| POST | `/admin/logout` | Mencabut token |
+| GET | `/admin/products` | Daftar produk (paginasi, query `search`, `page`) |
+| GET | `/admin/products/{id}` | Detail produk |
+| POST | `/admin/products` | Tambah produk. Body: `category_id`, `name`, `price`, `stock`, `description`, `image_url` |
+| PUT | `/admin/products/{id}` | Ubah produk |
+| DELETE | `/admin/products/{id}` | Hapus produk (soft delete) |
+| GET | `/admin/orders` | Daftar order (paginasi) |
+| GET | `/admin/orders/{id}` | Detail order beserta item |
+
+Tanpa token, endpoint admin mengembalikan 401. Pengguna non-admin mendapat 403.
+
+## Keputusan Desain
+
+- Harga selalu dihitung ulang di server saat checkout; harga dari klien diabaikan.
+- Checkout berjalan dalam satu transaksi database dengan `lockForUpdate`, sehingga dua pembeli tidak bisa membeli stok terakhir secara bersamaan. Jika satu item gagal, tidak ada stok yang berkurang.
+- Order menyimpan salinan nama dan harga produk, jadi riwayat order tetap benar walau produk diubah atau dihapus.
+- Produk memakai soft delete.
+
+## Known Limitations
+
+- Gambar produk hanya lewat URL; belum ada upload file.
+- Stok di keranjang adalah stok saat produk ditambahkan dan bisa kedaluwarsa. Pengamannya ada di server, yang mengecek ulang stok saat checkout.
+- Belum ada payment gateway; status order otomatis `paid`.
+- Admin belum bisa mengubah status order.
+- Hanya satu peran admin; belum ada manajemen pengguna.
+- Token admin tidak memiliki masa kedaluwarsa.
+- Belum di-deploy. Untuk deploy, atur `VITE_API_URL` dan konfigurasi CORS di backend.
+- Tes frontend otomatis belum ada; tes backend mencakup checkout dan admin.
