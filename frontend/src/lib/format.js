@@ -5,3 +5,10 @@ export function rupiah(amount) {
       maximumFractionDigits: 0,
     }).format(amount)
   }
+
+export function dateTime(iso) {
+  if (!iso) return '-'
+  return new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(
+    new Date(iso),
+  )
+}
