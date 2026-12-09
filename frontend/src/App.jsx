@@ -1,6 +1,9 @@
 import { Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout.jsx'
 import CatalogPage from './pages/CatalogPage.jsx'
+import CartPage from './pages/CartPage.jsx'
+import CheckoutPage from './pages/CheckoutPage.jsx'
+import OrderSuccessPage from './pages/OrderSuccessPage.jsx'
 
 function Placeholder() {
   return (
@@ -41,6 +44,10 @@ export default function App() {
       <Route element={<Layout />}>
         <Route path="/" element={<CatalogPage />} />
       </Route>
+      <Route path="/cart" element={<CartPage />} />
+      <Route path="/checkout" element={<CheckoutPage />} />
+      <Route path="/order/:orderNumber" element={<OrderSuccessPage />} />
     </Routes>
+    
   )
 }
