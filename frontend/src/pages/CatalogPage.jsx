@@ -124,7 +124,7 @@ export default function CatalogPage() {
         </div>
       </section>
 
-      <section className="zine-section min-h-[24rem]">
+      <section className="zine-section min-h-96">
         <div className="mx-auto max-w-6xl px-4">
           {status === 'loading' && (
             <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
