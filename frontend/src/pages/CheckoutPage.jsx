@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { AlertCircle, Loader2 } from 'lucide-react'
 import { ApiError, request } from '../lib/api.js'
@@ -21,7 +21,7 @@ function Field({ label, error, children }) {
 export default function CheckoutPage() {
   const { items, totalPrice, clear } = useCart()
   const navigate = useNavigate()
-  const done = useRef(false)
+  const [done, setDone] = useState(false)
   const [form, setForm] = useState({
     customer_name: '',
     customer_phone: '',
@@ -31,7 +31,7 @@ export default function CheckoutPage() {
   const [error, setError] = useState('')
   const [fieldErrors, setFieldErrors] = useState({})
 
-  if (items.length === 0 && !done.current) {
+  if (items.length === 0 && !done) {
     return <Navigate to="/cart" replace />
   }
 
@@ -54,7 +54,7 @@ export default function CheckoutPage() {
         },
       })
 
-      done.current = true
+      setDone(true)
       navigate(`/order/${res.data.order_number}`, { replace: true })
       clear()
     } catch (err) {

@@ -31,7 +31,9 @@ export default function CatalogPage() {
   const [page, setPage] = useState(1)
   const [reloadKey, setReloadKey] = useState(0)
   const [selectedId, setSelectedId] = useState(null)
-  const [state, setState] = useState({ status: 'loading', products: [], meta: null, error: '' })
+  const requestKey = `${search}|${category}|${page}|${reloadKey}`
+  const [raw, setState] = useState({ key: null, status: 'loading', products: [], meta: null, error: '' })
+  const state = raw.key === requestKey ? raw : { ...raw, status: 'loading', error: '' }
 
   useEffect(() => {
     request('/categories')
@@ -43,7 +45,6 @@ export default function CatalogPage() {
 
   useEffect(() => {
     let cancelled = false
-    setState((s) => ({ ...s, status: 'loading', error: '' }))
 
     const params = new URLSearchParams({ page, per_page: PER_PAGE })
     if (search.trim()) params.set('search', search.trim())
@@ -52,12 +53,13 @@ export default function CatalogPage() {
     request(`/products?${params}`)
       .then((res) => {
         if (!cancelled) {
-          setState({ status: 'ready', products: res.data, meta: res.meta, error: '' })
+          setState({ key: requestKey, status: 'ready', products: res.data, meta: res.meta, error: '' })
         }
       })
       .catch((err) => {
         if (!cancelled) {
           setState({
+            key: requestKey,
             status: 'error',
             products: [],
             meta: null,
@@ -70,7 +72,7 @@ export default function CatalogPage() {
     return () => {
       cancelled = true
     }
-  }, [search, category, page, reloadKey])
+  }, [search, category, page, requestKey])
 
   const handleSearch = (value) => {
     setSearchInput(value)

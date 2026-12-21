@@ -4,15 +4,13 @@ import { AlertCircle, CheckCircle2 } from 'lucide-react'
 import { ApiError, request } from '../lib/api.js'
 import { rupiah } from '../lib/format.js'
 
-export default function OrderSuccessPage() {
+function OrderSuccessInner() {
   const { orderNumber } = useParams()
   const [order, setOrder] = useState(null)
   const [error, setError] = useState('')
 
   useEffect(() => {
     let cancelled = false
-    setOrder(null)
-    setError('')
 
     request(`/orders/${orderNumber}`)
       .then((res) => !cancelled && setOrder(res.data))
@@ -109,4 +107,8 @@ export default function OrderSuccessPage() {
       )}
     </section>
   )
+}
+export default function OrderSuccessPage() {
+  const { orderNumber } = useParams()
+  return <OrderSuccessInner key={orderNumber} />
 }

@@ -15,12 +15,16 @@ export default function AdminProductsPage() {
     const search = useDebounce(searchInput, 400);
     const [page, setPage] = useState(1);
     const [reloadKey, setReloadKey] = useState(0);
-    const [state, setState] = useState({
+    const requestKey = `${page}|${search}|${reloadKey}`;
+    const [raw, setState] = useState({
+        key: null,
         status: "loading",
         products: [],
         meta: null,
         error: "",
     });
+    const state =
+        raw.key === requestKey ? raw : { ...raw, status: "loading", error: "" };
     const [editing, setEditing] = useState(null); // null | 'new' | product
     const [deletingId, setDeletingId] = useState(null);
     const [actionError, setActionError] = useState("");
@@ -41,7 +45,6 @@ export default function AdminProductsPage() {
 
     useEffect(() => {
         let cancelled = false;
-        setState((s) => ({ ...s, status: "loading", error: "" }));
 
         const params = new URLSearchParams({ page });
         if (search.trim()) params.set("search", search.trim());
@@ -50,6 +53,7 @@ export default function AdminProductsPage() {
             .then((res) => {
                 if (!cancelled)
                     setState({
+                        key: requestKey,
                         status: "ready",
                         products: res.data,
                         meta: res.meta,
@@ -59,6 +63,7 @@ export default function AdminProductsPage() {
             .catch((err) => {
                 if (!cancelled) {
                     setState({
+                        key: requestKey,
                         status: "error",
                         products: [],
                         meta: null,
@@ -73,7 +78,7 @@ export default function AdminProductsPage() {
         return () => {
             cancelled = true;
         };
-    }, [call, page, search, reloadKey]);
+    }, [call, page, search, requestKey]);
 
     const reload = useCallback(() => setReloadKey((k) => k + 1), []);
 

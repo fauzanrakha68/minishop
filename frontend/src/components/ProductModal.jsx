@@ -4,7 +4,7 @@ import { ApiError, request } from '../lib/api.js'
 import { useCart } from '../context/CartContext.jsx'
 import { rupiah } from '../lib/format.js'
 
-export default function ProductModal({ productId, onClose }) {
+function ProductModalInner({ productId, onClose }) {
   const { items, addItem } = useCart()
   const [product, setProduct] = useState(null)
   const [error, setError] = useState('')
@@ -13,10 +13,6 @@ export default function ProductModal({ productId, onClose }) {
 
   useEffect(() => {
     let cancelled = false
-    setProduct(null)
-    setError('')
-    setQty(1)
-    setAdded(false)
 
     request(`/products/${productId}`)
       .then((res) => !cancelled && setProduct(res.data))
@@ -167,4 +163,7 @@ export default function ProductModal({ productId, onClose }) {
       </div>
     </div>
   )
+}
+export default function ProductModal(props) {
+  return <ProductModalInner key={props.productId} {...props} />
 }

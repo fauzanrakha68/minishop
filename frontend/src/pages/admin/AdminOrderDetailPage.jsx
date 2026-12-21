@@ -5,7 +5,7 @@ import { ApiError } from '../../lib/api.js'
 import { dateTime, rupiah } from '../../lib/format.js'
 import { useAdmin } from '../../context/AdminAuthContext.jsx'
 
-export default function AdminOrderDetailPage() {
+function AdminOrderDetailInner() {
   const { id } = useParams()
   const { call } = useAdmin()
   const [order, setOrder] = useState(null)
@@ -13,8 +13,6 @@ export default function AdminOrderDetailPage() {
 
   useEffect(() => {
     let cancelled = false
-    setOrder(null)
-    setError('')
 
     call(`/admin/orders/${id}`)
       .then((res) => !cancelled && setOrder(res.data))
@@ -110,4 +108,8 @@ export default function AdminOrderDetailPage() {
       )}
     </>
   )
+}
+export default function AdminOrderDetailPage() {
+  const { id } = useParams()
+  return <AdminOrderDetailInner key={id} />
 }

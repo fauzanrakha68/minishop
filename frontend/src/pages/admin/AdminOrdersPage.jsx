@@ -9,21 +9,25 @@ export default function AdminOrdersPage() {
     const { call } = useAdmin();
     const [page, setPage] = useState(1);
     const [reloadKey, setReloadKey] = useState(0);
-    const [state, setState] = useState({
+    const requestKey = `${page}|${reloadKey}`;
+    const [raw, setState] = useState({
+        key: null,
         status: "loading",
         orders: [],
         meta: null,
         error: "",
     });
+    const state =
+        raw.key === requestKey ? raw : { ...raw, status: "loading", error: "" };
 
     useEffect(() => {
         let cancelled = false;
-        setState((s) => ({ ...s, status: "loading", error: "" }));
 
         call(`/admin/orders?page=${page}`)
             .then((res) => {
                 if (!cancelled)
                     setState({
+                        key: requestKey,
                         status: "ready",
                         orders: res.data,
                         meta: res.meta,
@@ -33,6 +37,7 @@ export default function AdminOrdersPage() {
             .catch((err) => {
                 if (!cancelled) {
                     setState({
+                        key: requestKey,
                         status: "error",
                         orders: [],
                         meta: null,
@@ -47,7 +52,7 @@ export default function AdminOrdersPage() {
         return () => {
             cancelled = true;
         };
-    }, [call, page, reloadKey]);
+    }, [call, page, requestKey]);
 
     return (
         <>
