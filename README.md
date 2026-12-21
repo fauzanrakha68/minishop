@@ -1,5 +1,7 @@
 # MiniShop
 
+![Tests](https://github.com/fauzanrakha68/minishop/actions/workflows/tests.yml/badge.svg)
+
 Aplikasi toko online sederhana: katalog produk, keranjang, checkout, dan panel admin untuk mengelola produk serta melihat order. Dibuat sebagai Study Case Technical Test Developer.
 
 ## Fitur
