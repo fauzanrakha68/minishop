@@ -69,6 +69,12 @@ Menjalankan tes backend:
 php artisan test
 ```
 
+## Pengujian API (Postman & SQL)
+
+Selain tes PHPUnit, API diuji dengan 15 test case Postman (25 assertion) dan query SQL. File ada di folder [`qa/`](qa/), dan cara menjalankannya di [`qa/README.md`](qa/README.md).
+
+Temuan: [BUG-001](qa/BUG-001.md), request checkout menghabiskan jatah login admin karena penghitung rate limit dipakai bersama. Sudah diperbaiki dan diuji ulang (25/25 lulus).
+
 ## Endpoint API
 
 Semua endpoint berawalan `/api`. Respons berbentuk JSON. Error validasi memakai status 422 dengan format `{ "message": "...", "errors": { "field": ["..."] } }`.
@@ -119,7 +125,7 @@ Jika stok kurang, respons 422: `{"message": "Stok Power Bank 10000 mAh tidak cuk
 
 | Method | Endpoint | Keterangan |
 | --- | --- | --- |
-| POST | `/admin/login` | Body `email` dan `password`; mengembalikan `token`. Dibatasi 5 percobaan per menit |
+| POST | `/admin/login` | Body `email` dan `password`; mengembalikan `token`. Dibatasi 5 request per menit |
 | POST | `/admin/logout` | Mencabut token |
 | GET | `/admin/products` | Daftar produk (paginasi, query `search`, `page`) |
 | GET | `/admin/products/{id}` | Detail produk |

@@ -1,0 +1,463 @@
+{
+  "info": {
+    "name": "MiniShop API Test",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000/api"
+    }
+  ],
+  "item": [
+    {
+      "name": "TC01 Cari produk tersedia",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/products?search=Headphone",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "const p = pm.response.json().data[0];",
+              "pm.collectionVariables.set('ok_id', p.id);",
+              "pm.collectionVariables.set('ok_stock', p.stock);",
+              "pm.collectionVariables.set('ok_price', p.price);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC02 Cari produk stok habis",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/products?search=Skipping",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "const p = pm.response.json().data[0];",
+              "pm.collectionVariables.set('empty_id', p.id);",
+              "pm.collectionVariables.set('empty_stock', p.stock);",
+              "pm.collectionVariables.set('empty_price', p.price);",
+              "pm.test('Stok 0', () => pm.expect(p.stock).to.eql(0));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC03 Checkout berhasil",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/checkout",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"customer_name\":\"Tester QA\",\"customer_phone\":\"081234567890\",\"customer_address\":\"Jl. Uji No. 1\",\"items\":[{\"product_id\":{{ok_id}},\"quantity\":2}]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 201', () => pm.response.to.have.status(201));",
+              "const d = pm.response.json().data;",
+              "pm.test('Total benar', () => pm.expect(d.total).to.eql(2 * Number(pm.collectionVariables.get('ok_price'))));",
+              "pm.collectionVariables.set('order_number', d.order_number);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC04 Stok berkurang 2",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/products/{{ok_id}}",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Stok sesuai', () => pm.expect(pm.response.json().data.stock).to.eql(Number(pm.collectionVariables.get('ok_stock')) - 2));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC05 Lihat pesanan",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/orders/{{order_number}}",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC06 Gagal: satu item stok habis",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/checkout",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"customer_name\":\"Tester QA\",\"customer_phone\":\"081234567890\",\"customer_address\":\"Jl. Uji No. 1\",\"items\":[{\"product_id\":{{ok_id}},\"quantity\":1},{\"product_id\":{{empty_id}},\"quantity\":1}]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 422', () => pm.response.to.have.status(422));",
+              "pm.test('Error pada items', () => pm.expect(pm.response.json().errors).to.have.property('items'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC07 Rollback: stok tidak berubah",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/products/{{ok_id}}",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Stok sesuai', () => pm.expect(pm.response.json().data.stock).to.eql(Number(pm.collectionVariables.get('ok_stock')) - 2));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC08 Gagal: jumlah melebihi stok",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/checkout",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"customer_name\":\"Tester QA\",\"customer_phone\":\"081234567890\",\"customer_address\":\"Jl. Uji No. 1\",\"items\":[{\"product_id\":{{ok_id}},\"quantity\":1000}]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 422', () => pm.response.to.have.status(422));",
+              "pm.test('Error pada items', () => pm.expect(pm.response.json().errors).to.have.property('items'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC09 Gagal: jumlah 0",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/checkout",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"customer_name\":\"Tester QA\",\"customer_phone\":\"081234567890\",\"customer_address\":\"Jl. Uji No. 1\",\"items\":[{\"product_id\":{{ok_id}},\"quantity\":0}]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 422', () => pm.response.to.have.status(422));",
+              "pm.test('Error pada items.0.quantity', () => pm.expect(pm.response.json().errors).to.have.property('items.0.quantity'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC10 Gagal: keranjang kosong",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/checkout",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"customer_name\":\"Tester QA\",\"customer_phone\":\"081234567890\",\"customer_address\":\"Jl. Uji No. 1\",\"items\":[]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 422', () => pm.response.to.have.status(422));",
+              "pm.test('Error pada items', () => pm.expect(pm.response.json().errors).to.have.property('items'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC11 Gagal: produk ganda",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/checkout",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"customer_name\":\"Tester QA\",\"customer_phone\":\"081234567890\",\"customer_address\":\"Jl. Uji No. 1\",\"items\":[{\"product_id\":{{ok_id}},\"quantity\":1},{\"product_id\":{{ok_id}},\"quantity\":1}]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 422', () => pm.response.to.have.status(422));",
+              "pm.test('Error pada items.0.product_id', () => pm.expect(pm.response.json().errors).to.have.property('items.0.product_id'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC12 Gagal: admin tanpa token",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/admin/orders",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 401', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC13 Gagal: password salah",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/admin/login",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"admin@minishop.test\",\"password\":\"salah\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 422', () => pm.response.to.have.status(422));",
+              "pm.test('Error pada email', () => pm.expect(pm.response.json().errors).to.have.property('email'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC14 Login admin",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/admin/login",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"admin@minishop.test\",\"password\":\"password123\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('token', pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC15 Daftar pesanan admin",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/admin/orders",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
